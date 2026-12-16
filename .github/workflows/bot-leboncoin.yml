@@ -1,0 +1,29 @@
+name: Bot Leboncoin
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/cache@v4
+        with:
+          path: annonces_vues.json
+          key: vues-${{ github.run_id }}
+          restore-keys: vues-
+
+      - run: pip install lbc requests
+
+      - run: python leboncoin_bot.py --une-fois
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
